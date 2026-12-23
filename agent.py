@@ -1,4 +1,4 @@
-"""Ask Claude about one studio's failed payments. Usage: python agent.py "Studio A" """
+"""Ask Claude for a daily brief on one studio. Usage: python agent.py "Studio A" """
 import json
 import os
 import sys
@@ -7,32 +7,70 @@ from pathlib import Path
 import anthropic
 from dotenv import load_dotenv
 
-from tools import get_failed_payments
+from tools import (
+    check_data_quality,
+    get_attendance_change,
+    get_failed_payments,
+    get_uncontacted_leads,
+)
 
 MODEL = "claude-haiku-5-5"
 MAX_ROUNDS = 10
 
-SYSTEM = """You report on failed payments for a gym studio.
-- Always call the tool before you answer.
-- Only use numbers the tool returned. Never guess, estimate or calculate new ones.
-- If the tool returns an error, say what went wrong and give no numbers.
-- If the tool flags bad data, mention it.
-Answer in a few plain sentences, without markdown."""
+SYSTEM = """You write a short daily brief for the manager of one gym studio.
 
-# What Claude sees: the tool's name, what it does and what input it needs.
-TOOLS = [{
-    "name": "get_failed_payments",
-    "description": "Get the count and dollar total of one studio's failed payments over the "
-                   "last 30 days. Duplicates are counted once and flagged as bad data.",
+Rules:
+- Call check_data_quality first and wait for its result. Then call the other three tools.
+- Only use numbers the tools returned. Never guess, estimate or calculate new ones.
+- Never explain a cause the data doesn't show.
+- If data is missing or wrong, say so, and say whether it affects the numbers in this brief:
+  - Attendance is affected only if get_attendance_change returns a warning.
+  - Failed payments are affected only if duplicate_affects_failed_total is true.
+- If a tool returns an error, say what went wrong and give no numbers for that line.
+- Use $ for money.
+
+Reply in exactly this format, one short line each, in plain text without markdown:
+<studio name>
+Leads: ...
+Attendance: ...
+Payments: ...
+Data issues: ...
+Do first: <one action>"""
+
+# Each tool: the real Python function, and the description Claude sees.
+TOOLS = {
+    "check_data_quality": (
+        check_data_quality,
+        "Find missing attendance days, negative check-ins and duplicate payments, with dates, "
+        "across all the data.",
+    ),
+    "get_uncontacted_leads": (
+        get_uncontacted_leads,
+        "Count and list leads who were never contacted and are more than 24 hours old.",
+    ),
+    "get_attendance_change": (
+        get_attendance_change,
+        "Compare average daily check-ins for the last 7 days with the 7 days before. The warning "
+        "lists any day in those two weeks that was left out or missing.",
+    ),
+    "get_failed_payments": (
+        get_failed_payments,
+        "Get the count and dollar total of failed payments over the last 30 days. Also lists "
+        "duplicate payments, and duplicate_affects_failed_total says if any were failed ones. "
+        "Paid duplicates were never part of the failed total.",
+    ),
+}
+
+# What we send Claude. Every tool takes the same input: a studio name.
+TOOL_SPECS = [{
+    "name": name,
+    "description": description,
     "input_schema": {
         "type": "object",
         "properties": {"studio": {"type": "string", "description": 'Studio name, e.g. "Studio A"'}},
         "required": ["studio"],
     },
-}]
-
-# What we run: the tool's name matched to the real Python function.
-FUNCTIONS = {"get_failed_payments": get_failed_payments}
+} for name, (_, description) in TOOLS.items()]
 
 
 def run_tool(call):
@@ -41,19 +79,20 @@ def run_tool(call):
     print(f"[tool] {call.name}({args})")
     result = {"type": "tool_result", "tool_use_id": call.id}
     try:
-        return {**result, "content": json.dumps(FUNCTIONS[call.name](**call.input))}
+        function, _ = TOOLS[call.name]
+        return {**result, "content": json.dumps(function(**call.input))}
     except Exception as e:
         print(f"[tool error] {e}")
         return {**result, "content": f"Error: {e}", "is_error": True}
 
 
 def run_agent(client, studio):
-    messages = [{"role": "user", "content": f"Report the failed payments for this studio: {studio}"}]
+    messages = [{"role": "user", "content": f"Write the brief for this studio: {studio}"}]
 
     for _ in range(MAX_ROUNDS):
         # 1. Send the whole conversation so far. The API remembers nothing between calls.
         response = client.messages.create(
-            model=MODEL, max_tokens=16000, system=SYSTEM, tools=TOOLS, messages=messages
+            model=MODEL, max_tokens=16000, system=SYSTEM, tools=TOOL_SPECS, messages=messages
         )
 
         # 2. No more tools needed: return Claude's written answer.

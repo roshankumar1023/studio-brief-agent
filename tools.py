@@ -127,7 +127,8 @@ def get_attendance_change(studio):
 def get_failed_payments(studio):
     """Count and total failed payments over the last 30 days.
 
-    Duplicates are counted once, and any found (paid or failed) are flagged.
+    A duplicated failed payment is counted once. All duplicates are flagged, but
+    only failed ones affect the total: paid ones were never part of it.
     """
     _, today = _date_range(studio)
     start = _days_before(today, 29)
@@ -144,6 +145,7 @@ def get_failed_payments(studio):
         "start_date": start,
         "end_date": today,
         **row,
+        "duplicate_affects_failed_total": any(d["status"] == "failed" for d in duplicates),
         "has_bad_data": bool(duplicates),
         "bad_data": {"duplicate_payments": duplicates},
     }

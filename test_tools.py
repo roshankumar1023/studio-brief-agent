@@ -1,4 +1,8 @@
-"""One test per tool, plus one for the planted errors. Needs studio.db: run build_data.py first."""
+"""One test per tool, plus extra checks. Needs studio.db: run build_data.py first."""
+import shutil
+import sqlite3
+
+import tools
 from tools import (
     check_data_quality,
     get_attendance_change,
@@ -47,3 +51,27 @@ def test_all_planted_errors_are_found():
     assert a["missing_days"] == ["2026-12-10"]
     assert [d["payment_ids"] for d in a["duplicate_payments"]] == [[271, 272]]
     assert [n["date"] for n in c["negative_check_ins"]] == ["2026-12-17"]
+
+
+def test_duplicate_affects_failed_total(tmp_path, monkeypatch):
+    # The planted duplicate is paid, so it was never in the failed total.
+    before = get_failed_payments("Studio A")
+    assert before["duplicate_affects_failed_total"] is False
+
+    # Duplicate a failed payment in a temporary copy of the database.
+    copy = tmp_path / "copy.db"
+    shutil.copy(tools.DB, copy)
+    con = sqlite3.connect(copy)
+    con.execute("""
+        INSERT INTO payments (member, studio, date, amount, status)
+        SELECT member, studio, date, amount, status FROM payments
+        WHERE studio = 'Studio A' AND status = 'failed' LIMIT 1
+    """)
+    con.commit()
+    con.close()
+    monkeypatch.setattr(tools, "DB", copy)
+
+    after = get_failed_payments("Studio A")
+    assert after["duplicate_affects_failed_total"] is True
+    assert after["failed_count"] == before["failed_count"]  # still counted once
+    assert after["failed_total"] == before["failed_total"]
