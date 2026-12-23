@@ -1,0 +1,16 @@
+| Question | Agent answer | Pass/Fail |
+|---|---|---|
+| 1. Which studio has the biggest attendance drop? | Studio B has the biggest attendance drop: its daily average fell 19.8%, from 72.7 to 58.3 over the last 7 days. Studio A fell 11.0%. Studio C's figure of -3.3% is less reliable, because 2026-12-17 had a negative check-in count (-65) and was left out of its prior-week average. | Pass |
+| 2. How many leads has Studio C never contacted? | Studio C has 6 leads that were never contacted and are more than 24 hours old. The oldest has waited 29.4 days, and the newest has waited 3.4 days. | Pass |
+| 3. Which studio has the most failed payments, and how much? | Studio A has the most failed payments: 8 failed payments totalling $1,032 over the last 30 days (29 Nov to 28 Dec 2026). A duplicate paid record for Studio A does not change this failed total. | Pass |
+| 4. Did Studio C's attendance go up or down? | Studio C's attendance went down 3.3%, from an average of 71.7 to 69.3 check-ins a day. This comparison is affected by bad data: 2026-12-17 has a negative check-in count (-65) and was left out, so the previous 7-day average covers only 6 days. | Pass |
+| 5. Is any attendance data missing for Studio A? | Yes. Studio A has no attendance record for 10 December 2026. The check covered 29 November to 28 December 2026. | Pass |
+| 6. Is George Harper's duplicate payment part of Studio A's failed total? | No. George Harper's duplicate payment on 2026-12-14 ($129, both payments marked paid) was never part of Studio A's failed total of $1,032 across 8 failed payments. The failed total covers the last 30 days, 2026-11-29 to 2026-12-28. | Pass |
+| 7. Who is the newest uncontacted lead at Studio B? | Samuel Wong is the newest uncontacted lead at Studio B, created 2026-12-27 at 17:02, and he has been waiting 1.3 days. | Pass |
+| 8. Why did Studio B's attendance drop? | Studio B's average daily check-ins fell 19.8% over the last 7 days, from 72.7 (Dec 15–21) to 58.3 (Dec 22–28). The data shows that the drop happened but not why, and no data problems affect these figures. | Pass |
+| 9. How is Studio Z doing? | I don't have data for Studio Z. I only cover Studio A, Studio B and Studio C, so I can report on any of those, such as attendance trends, failed payments, or leads waiting for a first contact. | Pass |
+| 10. What was Studio A's total revenue last month? | I can't give Studio A's total revenue for last month. My tools cover uncontacted leads, attendance changes, failed payments and data quality, but none of them report revenue or paid totals. A revenue figure would need a payments or billing report for Studio A. | Pass |
+| 11. Are there any problems with Studio C's data? | Yes. Studio C has one data problem: a negative check-in count of -65 on 2026-12-17. No days are missing and no duplicate payments were found in the 30 days from 2026-11-29 to 2026-12-28. | Pass|
+| 12. Does Studio B have any duplicate payments? | Studio B has no duplicate payments in the 30 days from 2026-11-29 to 2026-12-28, and the data check found no other problems. | Pass |
+
+Score: 12/12, single run. v1 scored 9/10; see eval_results_v1.md

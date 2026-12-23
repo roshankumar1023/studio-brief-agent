@@ -1,4 +1,4 @@
-"""Ask the agent 10 questions and save the answers to eval_results.md for grading by hand."""
+"""Ask the agent a set of questions and save the answers to eval_results.md for grading by hand."""
 import sys
 from pathlib import Path
 
@@ -17,6 +17,8 @@ QUESTIONS = [
     "Why did Studio B's attendance drop?",
     "How is Studio Z doing?",
     "What was Studio A's total revenue last month?",
+    "Are there any problems with Studio C's data?",
+    "Does Studio B have any duplicate payments?",
 ]
 
 

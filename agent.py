@@ -54,6 +54,7 @@ ASK_PROMPT = """You answer questions about three gym studios: Studio A, Studio B
 
 Rules:
 - Call the tools you need before you answer. To compare studios, call the tool for each one.
+- For any question about missing, wrong or duplicate data, you must call check_data_quality.
 """ + RULES.format(reply="your answer", part="that part") + """- If the tools can't answer the question, say so and say what is missing. Don't guess.
 - If a tool's number covers something narrower than the question, say what it covers.
 - Only mention data problems that matter to the question.
@@ -64,24 +65,29 @@ Reply in one to three short sentences, in plain text without markdown."""
 TOOLS = {
     "check_data_quality": (
         check_data_quality,
-        "Find missing attendance days, negative check-ins and duplicate payments, with dates, "
-        "across all the data.",
+        "Covers all 30 days of data. Finds missing attendance days, negative check-ins and "
+        "duplicate payments, with dates. Use it for any question about missing, wrong or "
+        "duplicate data.",
     ),
     "get_uncontacted_leads": (
         get_uncontacted_leads,
-        "Count and list leads who were never contacted and are more than 24 hours old, newest "
-        "first, with days_waiting for each. newest_lead is the one to call first.",
+        "Covers all 30 days of data. Counts and lists leads who were never contacted and are "
+        "more than 24 hours old, newest first, with days_waiting for each. newest_lead is the one "
+        "to call first. Use it for questions about leads waiting for a first contact.",
     ),
     "get_attendance_change": (
         get_attendance_change,
-        "Compare average daily check-ins for the last 7 days with the 7 days before. The warning "
-        "lists any day in those two weeks that was left out or missing.",
+        "Covers only the last 14 days. Compares average daily check-ins for the last 7 days with "
+        "the 7 days before. Use it for questions about attendance going up or down. The warning "
+        "lists any day in those 14 days that was left out or missing. No warning does not mean "
+        "the earlier days are fine: use check_data_quality for that.",
     ),
     "get_failed_payments": (
         get_failed_payments,
-        "Get the count and dollar total of failed payments over the last 30 days. Also lists "
-        "duplicate payments, and duplicate_affects_failed_total says if any were failed ones. "
-        "Paid duplicates were never part of the failed total.",
+        "Covers the last 30 days. Gets the count and dollar total of failed payments. Use it for "
+        "questions about failed payments, and for whether a duplicate changes the failed total: "
+        "duplicate_affects_failed_total says if any duplicates were failed ones. Paid duplicates "
+        "were never part of the failed total.",
     ),
 }
 
