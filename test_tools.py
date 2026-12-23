@@ -24,7 +24,11 @@ def test_get_uncontacted_leads():
     result = get_uncontacted_leads("Studio B")
     assert result["as_of"] == "2026-12-28"
     assert result["count"] == len(result["leads"]) > 0
-    assert all(lead["hours_waiting"] > 24 for lead in result["leads"])
+    assert all(lead["days_waiting"] >= 1 for lead in result["leads"])
+    # The newest lead came in on 2026-12-27 at 17:02, 31 hours before the data ends.
+    assert result["newest_lead"] == result["leads"][0]
+    assert result["newest_lead"]["created_at"] == "2026-12-27 17:02:00"
+    assert result["newest_lead"]["days_waiting"] == 1.3
 
 
 def test_get_attendance_change():

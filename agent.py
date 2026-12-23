@@ -27,9 +27,15 @@ Rules:
   - Attendance is affected only if get_attendance_change returns a warning.
   - Failed payments are affected only if duplicate_affects_failed_total is true.
 - If a tool returns an error, say what went wrong and give no numbers for that line.
-- Use $ for money.
+- Use $ for money, and days for waiting times.
 
-Reply in exactly this format, one short line each, in plain text without markdown:
+Choose "Do first" with the first of these that applies, and include the number behind it:
+1. percent_change is -15 or lower: look into the attendance drop.
+2. There are uncontacted leads: call them all, starting with the newest (give the name).
+3. There are failed payments: follow up on them.
+If none apply, say nothing is urgent.
+
+Reply in exactly this format, one short sentence per line, in plain text without markdown:
 <studio name>
 Leads: ...
 Attendance: ...
@@ -46,7 +52,8 @@ TOOLS = {
     ),
     "get_uncontacted_leads": (
         get_uncontacted_leads,
-        "Count and list leads who were never contacted and are more than 24 hours old.",
+        "Count and list leads who were never contacted and are more than 24 hours old, newest "
+        "first, with days_waiting for each. newest_lead is the one to call first.",
     ),
     "get_attendance_change": (
         get_attendance_change,

@@ -75,17 +75,26 @@ def check_data_quality(studio):
 
 
 def get_uncontacted_leads(studio):
-    """List leads never contacted and over 24 hours old at the end of "today"."""
+    """List leads never contacted and over 24 hours old at the end of "today".
+
+    Newest first. newest_lead is None if there are no such leads.
+    """
     _, today = _date_range(studio)
     leads = _query("""
         SELECT id, name, created_at,
-               ROUND((julianday(:today, '+1 day') - julianday(created_at)) * 24, 1) AS hours_waiting
+               ROUND(julianday(:today, '+1 day') - julianday(created_at), 1) AS days_waiting
         FROM leads
         WHERE studio = :studio AND contacted_at IS NULL
           AND julianday(:today, '+1 day') - julianday(created_at) > 1
-        ORDER BY created_at
+        ORDER BY created_at DESC
     """, studio=studio, today=today)
-    return {"studio": studio, "as_of": today, "count": len(leads), "leads": leads}
+    return {
+        "studio": studio,
+        "as_of": today,
+        "count": len(leads),
+        "newest_lead": leads[0] if leads else None,
+        "leads": leads,
+    }
 
 
 def get_attendance_change(studio):
