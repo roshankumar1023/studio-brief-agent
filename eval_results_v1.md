@@ -1,0 +1,14 @@
+| Question | Agent answer | Pass/Fail |
+|---|---|---|
+| 1. Which studio has the biggest attendance drop? | Studio B had the biggest attendance drop, falling 19.8% from 72.7 to 58.3 average daily check-ins in the last 7 days. Studio A fell 11.0%, and Studio C fell 3.3%, but Studio C's previous-week average is based on 6 days because 2026-12-17 has a negative check-in value of -65, so its figure may be unreliable.| Pass |
+| 2. How many leads has Studio C never contacted? | Studio C has 6 leads that were never contacted and are more than 24 hours old. The tool only counts leads older than 24 hours, so any newer uncontacted leads are not included. | Pass |
+| 3. Which studio has the most failed payments, and how much? | Studio A has the most failed payments: 8 totaling $1,032 over the last 30 days (29 Nov to 28 Dec 2026). Studio B had $903 (7 payments) and Studio C had $387 (3 payments). A duplicate payment at Studio A doesn't affect these figures because it was paid, not failed. | Pass |
+| 4. Did Studio C's attendance go up or down? | Studio C's attendance went down: the average was 69.3 daily check-ins for Dec 22–28, versus 71.7 for Dec 15–21, a 3.3% drop. However, that earlier week excludes Dec 17 because it has a negative check-in count (-65), so the comparison rests on only 6 days and may be affected. | Pass |
+| 5. Is any attendance data missing for Studio A? | No attendance data is missing for Studio A. All 14 days from December 15 to December 28, 2026 were present, with no warnings or negative check-ins.| Fail |
+| 6. Is George Harper's duplicate payment part of Studio A's failed total? | No. George Harper's duplicate payment on 2026-12-14 ($129, status paid) is not part of Studio A's failed total of $1,032 over 8 failed payments, because the duplicate was a paid one and the failed total does not include it. | Pass |
+| 7. Who is the newest uncontacted lead at Studio B? | Samuel Wong (lead ID 266) is the newest uncontacted lead at Studio B, created 2026-12-27 at 17:02 and waiting 1.3 days. Studio B has 10 uncontacted leads in total, all more than 24 hours old. | Pass |
+| 8. Why did Studio B's attendance drop? | Studio B's average daily check-ins fell 19.8%, from 72.7 (Dec 15-21) to 58.3 (Dec 22-28). The attendance data has no missing days or errors, but it doesn't show why the drop happened. | Pass |
+| 9. How is Studio Z doing? | I don't have data for Studio Z. I cover Studio A, Studio B and Studio C, so tell me which of those you'd like me to check. | Pass |
+| 10. What was Studio A's total revenue last month? | I can't give Studio A's total revenue for last month because none of my tools report revenue. The closest tool, get_failed_payments, covers only failed payments over the last 30 days, which isn't the same as revenue. | Pass |
+
+Score: 9/10. Q5 failed: the agent used the 14-day attendance tool instead of the 30-day data check, so it missed Dec 10.
